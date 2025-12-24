@@ -47,11 +47,14 @@ fun printOrder(order: OrderMasterData) {
             Log.d("PRINT", "Billing print success=$success for order ${order.srno}")
         }
 
+        // ⏳ 2️⃣ WAIT 20 SECONDS
+        kotlinx.coroutines.delay(10_000)
+
         // ✅ KITCHEN
-//        printerManager.printText(PrinterRole.KITCHEN, kitchenReceipt) { success ->
-//            Log.d("PRINT", "Kitchen print success=$success for order ${order.srno}")
-//
-//        }
+       printerManager.printText(PrinterRole.KITCHEN, kitchenReceipt) { success ->
+            Log.d("PRINT", "Kitchen print success=$success for order ${order.srno}")
+
+        }
 
 
     }
