@@ -9,18 +9,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private val printingOrders = mutableSetOf<String>()
 class AutoPrintManager(
     private val ordersViewModel: OrdersViewModel,
     private val ordersRepository: OrdersRepository
+
 ) {
 
     fun onNewOrder(order: OrderMasterData) {
 
         Log.e("AUTO_PRINT", "🔥 onNewOrder called srno=${order.srno}")
 
+        // ⛔ Already printed in DB
         if (order.printed == true) {
             Log.d("AUTO_PRINT", "⛔ Already printed srno=${order.srno}")
             return
+        }
+
+        // ⛔ Already printing in this session
+        synchronized(printingOrders) {
+            if (printingOrders.contains(order.id)) {
+                Log.w("AUTO_PRINT", "⛔ Duplicate call ignored srno=${order.srno}")
+                return
+            }
+            printingOrders.add(order.id)
         }
 
         CoroutineScope(Dispatchers.IO).launch {
@@ -30,7 +42,6 @@ class AutoPrintManager(
 
                 var itemsReady = false
 
-                // ✅ Wait max 10 seconds only
                 repeat(10) { attempt ->
                     val items = ordersRepository.getOrderProducts(order.id)
                     if (items.isNotEmpty()) {
@@ -46,18 +57,25 @@ class AutoPrintManager(
                     return@launch
                 }
 
-                // ✅ PRINT
+                // 🖨 PRINT ONCE
                 Log.e("AUTO_PRINT", "🖨 Printing srno=${order.srno}")
                 ordersViewModel.printOrder(order)
 
-                // ✅ MARK PRINTED AFTER PRINT CALL
+                // ✅ MARK PRINTED IN DB
                 ordersRepository.markOrderAsPrinted(order.id)
 
                 Log.e("AUTO_PRINT", "✅ Auto print DONE srno=${order.srno}")
 
             } catch (e: Exception) {
                 Log.e("AUTO_PRINT", "❌ Auto print failed", e)
+
+            } finally {
+                // 🔓 RELEASE LOCK
+                synchronized(printingOrders) {
+                    printingOrders.remove(order.id)
+                }
             }
         }
     }
+
 }
