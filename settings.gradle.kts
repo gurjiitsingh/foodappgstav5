@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FoodAppGstaV2"
+rootProject.name = "foodappgstav5_1"
 include(":app")

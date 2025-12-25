@@ -1,4 +1,4 @@
-package com.it10x.foodappgstav2
+package com.it10x.foodappgstav5_1
 
 import org.junit.Test
 
