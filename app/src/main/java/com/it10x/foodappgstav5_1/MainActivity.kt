@@ -1,5 +1,8 @@
 package com.it10x.foodappgstav5_1
 
+import android.app.Application
+import android.content.Intent
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 import com.it10x.foodappgstav5_1.data.PrinterPreferences
@@ -24,11 +28,16 @@ import com.it10x.foodappgstav5_1.viewmodel.RealtimeOrdersViewModel
 import com.it10x.foodappgstav5_1.navigation.NavigationHost
 import com.it10x.foodappgstav5_1.printer.AutoPrintManager
 
+import com.it10x.foodappgstav5_1.service.OrderListenerService
+
 class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+ val serviceIntent = Intent(this, OrderListenerService::class.java)
+        startForegroundService(serviceIntent)
 
         setContent {
 
@@ -166,9 +175,20 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun StopSoundButton(viewModel: RealtimeOrdersViewModel) {
+
+        val context = LocalContext.current
+
         Button(
             onClick = {
-                viewModel.stopRingtone() // ✅ USING EXISTING FUNCTION
+
+                // 1️⃣ stop ringtone in ACTIVITY
+                viewModel.stopRingtone()
+
+                // 2️⃣ stop ringtone in SERVICE
+                val intent = Intent("STOP_RINGTONE")
+                intent.setPackage(context.packageName)
+                context.sendBroadcast(intent)
+
             },
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.error

@@ -69,33 +69,45 @@ class RealtimeOrdersViewModel(
 
     private fun playSoundIfOrderIsNew(order: OrderMasterData) {
 
-    // ❌ DO NOT ring for POS orders
-    if (order.source == "POS") return
+        // ❌ DO NOT ring for POS orders
+        if (order.source == "POS") return
 
-    val orderTime = order.createdAt
-    if (orderTime !is Timestamp) return
-    if (orderTime.seconds <= listeningStartedAt.seconds) return
+        val orderTime = order.createdAt
+        if (orderTime !is Timestamp) return
+        if (orderTime.seconds <= listeningStartedAt.seconds) return
 
-    // ❌ Do not ring if already acknowledged
-    if (order.acknowledged == true) return
+        // ❌ Do not ring if already acknowledged
+        if (order.acknowledged == true) return
 
-    val context = getApplication<Application>()
-    val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        val context = getApplication<Application>()
+        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
 
-    ringtone = RingtoneManager.getRingtone(context, alarmUri).apply {
-        audioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
+        ringtone = RingtoneManager.getRingtone(context, alarmUri).apply {
+            audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
 
-        isLooping = true
-        play()
+            isLooping = true
+            play()
+        }
     }
-}
 
+
+//    fun stopRingtone() {
+//        ringtone?.stop()
+//        ringtone = null
+//    }
 
     fun stopRingtone() {
-        ringtone?.stop()
+        try {
+            ringtone?.stop()
+        } catch (_: Exception) {}
+
+        try {
+            ringtone?.isLooping = false
+        } catch (_: Exception) {}
+
         ringtone = null
     }
 
